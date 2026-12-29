@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rattle</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Practice finding words in a grid of letter cubes, then see what you missed, where it was and how to get better.">
+<meta name="theme-color" content="#0f3f47">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rattle">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-view="home">
+<header id="top">
+  <button id="back" class="icon" aria-label="Back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5L7.5 12L15 19.5"/></svg></button>
+  <h1 id="title" aria-label="Rattle"></h1>
+  <button id="open-settings" class="icon" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 5.1L10.1 2.4L13.9 2.4L14.1 5.1L15.4 5.6L17.5 3.9L20.1 6.5L18.4 8.6L18.9 9.9L21.6 10.1L21.6 13.9L18.9 14.1L18.4 15.4L20.1 17.5L17.5 20.1L15.4 18.4L14.1 18.9L13.9 21.6L10.1 21.6L9.9 18.9L8.6 18.4L6.5 20.1L3.9 17.5L5.6 15.4L5.1 14.1L2.4 13.9L2.4 10.1L5.1 9.9L5.6 8.6L3.9 6.5L6.5 3.9L8.6 5.6Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+</header>
+<button id="update-strip" class="strip" hidden>Update ready. Tap to install</button>
+<button id="install-strip" class="strip" hidden>Install Rattle on this phone</button>
+<p id="notice" role="status" hidden></p>
+
+<main id="home">
+  <section id="next" hidden><div><b></b><p></p></div><button type="button" class="wide">Practice this</button></section>
+  <div id="mode" class="seg" role="group" aria-label="Kind of game"><button data-v="round">Round</button><button data-v="survival">Survival</button><button data-v="daily">Daily</button></div>
+  <p id="mode-note" class="fine"></p>
+  <div id="options">
+    <div class="opt" id="opt-size"><h2>Board</h2><div class="picks" role="group" aria-label="Board"></div></div>
+    <div class="opt" id="opt-secs"><h2>Time</h2><div class="picks" role="group" aria-label="Time"></div></div>
+    <div class="opt" id="opt-min"><h2>Shortest word</h2><div class="picks" role="group" aria-label="Shortest word"></div></div>
+    <div class="opt" id="opt-rivals"><h2>Computer players</h2><div class="picks" role="group" aria-label="Computer players"></div></div>
+    <div class="opt" id="opt-skill"><h2>How good they are</h2><div class="picks" role="group" aria-label="How good they are"></div></div>
+    <label class="field" for="hints"><span><b>Hints while playing</b><small>Tells you when a word you found leads to more</small></span><input id="hints" type="checkbox"></label>
+  </div>
+</main>
+<div id="start-bar"><button id="start" class="main big">Start</button></div>
+
+<main id="progress" hidden></main>
+
+<section id="play" hidden aria-label="Game">
+  <div id="play-top"><button id="pause" class="icon" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5v14M15.5 5v14"/></svg></button><div id="clock" role="timer"></div><div id="tally"><b id="score">0</b><small id="count"></small></div></div>
+  <div id="fuse"><i></i></div>
+  <p id="say" role="status"><b></b><span></span></p>
+  <div id="tray-wrap"><div id="tray" class="tray" tabindex="0" role="group"></div></div>
+  <div id="got" aria-label="Words you found"></div>
+  <div id="play-bottom"><button id="rotate" class="tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5M19.8 3v4.2h-4.2"/></svg>Rotate</button><button id="enter" class="tool" hidden>Enter word</button><button id="stop" class="tool">End round</button></div>
+</section>
+
+<section id="review" hidden aria-label="Results">
+  <div id="review-board"><div id="map" class="tray" role="group"></div><div id="word-line" aria-live="polite"></div></div>
+  <div id="panel">
+    <div id="tabs2" class="seg" role="tablist"><button role="tab" data-v="coach" aria-controls="tab-body">Coach</button><button role="tab" data-v="words" aria-controls="tab-body">Words</button><button role="tab" data-v="map" aria-controls="tab-body">Map</button></div>
+    <div id="tab-body" role="tabpanel"></div>
+  </div>
+  <div id="review-bar"><button id="again" class="main big">Play again</button></div>
+</section>
+
+<nav id="tabs" aria-label="Main"><button data-v="home">Play</button><button data-v="progress">Progress</button></nav>
+
+<dialog id="paused"><div class="sheet"><h2>Paused</h2><p id="paused-note"></p><div class="row"><button id="paused-end" type="button" class="plain">End round</button><button id="resume" type="button" class="main">Resume</button></div></div></dialog>
+
+<dialog id="settings"><div class="sheet">
+  <h2>Settings</h2>
+  <div id="about" class="field"><span id="version" role="status"></span><button id="update" type="button" class="plain" hidden>Check for updates</button></div>
+  <div id="text-size" class="field" role="group" aria-label="Text size"><b>Text size</b><div class="qty"><button type="button" aria-label="Smaller text">A−</button><output></output><button type="button" aria-label="Larger text">A+</button></div></div>
+  <label class="field" for="sound"><b>Sounds</b><input id="sound" type="checkbox"></label>
+  <label class="field" for="buzz" id="buzz-row"><b>Vibrate on each letter</b><input id="buzz" type="checkbox"></label>
+  <h3>Your games</h3>
+  <p class="fine">Games are kept only on this device. Save them as a file for a backup, or to carry on with your history on a new phone.</p>
+  <div class="inline"><button id="backup" type="button" class="wide">Save as a file</button><button id="restore" type="button" class="wide">Open a file</button></div>
+  <input id="restore-file" type="file" hidden>
+  <button id="erase" type="button" class="plain danger">Erase all games</button>
+  <details class="fine"><summary>Credits and privacy</summary>
+    <p>Rattle sends nothing about you or your games anywhere. It isn’t made by or connected with Netflix, Hasbro or Mattel, and its word list differs a little from theirs.</p>
+    <p>Words: ENABLE, public domain, with newer words added. Familiarity: <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a> by Robyn Speer, CC BY-SA 4.0, and <a href="http://wordlist.aspell.net" target="_blank" rel="noopener">SCOWL</a> by Kevin Atkinson. Letter cubes: <a href="https://github.com/pillowfication/pf-boggle" target="_blank" rel="noopener">pf-boggle</a>, MIT. Typeface: <a href="https://github.com/googlefonts/atkinson-hyperlegible-next" target="_blank" rel="noopener">Atkinson Hyperlegible Next</a>, SIL Open Font License. <a href="licenses.txt" target="_blank">Full license texts</a></p>
+  </details>
+  <div class="row"><button type="button" class="main" data-close>Done</button></div>
+</div></dialog>
+
+<dialog id="ask"><div class="sheet"><h2></h2><p></p><div class="row"><button type="button" class="plain" data-close>Cancel</button><button type="button" id="ask-ok" class="main"></button></div></div></dialog>
+
+<dialog id="install-help"><div class="sheet">
+  <h2>Install Rattle</h2>
+  <ol id="install-steps"></ol>
+  <p id="install-note" class="fine"></p>
+  <button id="install-now" class="main" hidden>Install now</button>
+  <button type="button" class="plain" data-close>Close</button>
+</div></dialog>
+<script type="module" src="app.js"></script>
+<noscript>Rattle needs JavaScript.</noscript>
+</body>
+</html>
